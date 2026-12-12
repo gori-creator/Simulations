@@ -691,6 +691,24 @@ export function matchScore(id: ProbeId, el: ElementId, tol = 1.5): number {
   return found.length / ref.length;
 }
 
+/**
+ * Linien der Probe, die keines der gewählten Elemente erklärt (sichtbar,
+ * nach Stärke sortiert). Grundlage für den Tipp in der Spektralanalyse.
+ */
+export function unexplainedLines(id: ProbeId, selection: string, tol = 1.5): SpecLine[] {
+  const sel = parseSelection(selection);
+  const refs = sel.flatMap((el) => SPECTRA[el].lines);
+  return probeLines(id)
+    .filter((l) => isVisible(l.nm) && l.i >= 0.15)
+    .filter((l) => !refs.some((r) => Math.abs(r.nm - l.nm) <= tol + Math.max(r.band ?? 0, l.band ?? 0) / 2))
+    .sort((a, b) => b.i - a.i);
+}
+
+/** Elemente zur Auswahl, die eine bestimmte Linie erklären würden */
+export function elementsForLine(id: ProbeId, nm: number, tol = 1.5): ElementId[] {
+  return PROBES[id].candidates.filter((el) => SPECTRA[el].lines.some((r) => Math.abs(r.nm - nm) <= tol + (r.band ?? 0) / 2));
+}
+
 /* ------------------------------------------------------------------ */
 /* Übungsaufgaben                                                      */
 /* ------------------------------------------------------------------ */
@@ -767,14 +785,14 @@ const TASKS: Task[] = [
   {
     level: 2,
     text: L(
-      'Berechne die Wellenlänge der Hβ-Linie (n = 4 → n = 2) in nm. R_H = 1,0968 · 10⁷ m⁻¹.',
-      'Calculate the wavelength of the Hβ line (n = 4 → n = 2) in nm. R_H = 1.0968 · 10⁷ m⁻¹.',
+      'Berechne die Wellenlänge der Hβ-Linie (n = 4 → n = 2) in nm. Rydberg-Konstante: R = 1,0968 · 10⁷ m⁻¹.',
+      'Calculate the wavelength of the Hβ line (n = 4 → n = 2) in nm. Rydberg constant: R = 1.0968 · 10⁷ m⁻¹.',
     ),
     answer: r1(airToVacuum(hWavelength(2, 4))),
     tol: 1.2,
     solution: L(
-      `1/λ = R_H · (1/4 − 1/16) = 1,0968 · 10⁷ m⁻¹ · 0,1875 = 2,0565 · 10⁶ m⁻¹, also λ ≈ ${de1(airToVacuum(hWavelength(2, 4)))} nm (in Luft ${de1(hWavelength(2, 4))} nm, blaugrün).`,
-      `1/λ = R_H · (1/4 − 1/16) = 1.0968 · 10⁷ m⁻¹ · 0.1875 = 2.0565 · 10⁶ m⁻¹, so λ ≈ ${r1(airToVacuum(hWavelength(2, 4)))} nm (in air ${r1(hWavelength(2, 4))} nm, cyan).`,
+      `1/λ = R · (1/4 − 1/16) = 1,0968 · 10⁷ m⁻¹ · 0,1875 = 2,0565 · 10⁶ m⁻¹, also λ ≈ ${de1(airToVacuum(hWavelength(2, 4)))} nm (in Luft ${de1(hWavelength(2, 4))} nm, blaugrün).`,
+      `1/λ = R · (1/4 − 1/16) = 1.0968 · 10⁷ m⁻¹ · 0.1875 = 2.0565 · 10⁶ m⁻¹, so λ ≈ ${r1(airToVacuum(hWavelength(2, 4)))} nm (in air ${r1(hWavelength(2, 4))} nm, cyan).`,
     ),
   },
   {
@@ -783,8 +801,8 @@ const TASKS: Task[] = [
     answer: r1(hSeriesLimit(2)),
     tol: 1.5,
     solution: L(
-      `1/λ = R_H · 1/4, λ = 4 / R_H ≈ ${de1(hSeriesLimit(2))} nm. Das liegt im nahen UV; die Linien drängen sich davor zusammen.`,
-      `1/λ = R_H · 1/4, λ = 4 / R_H ≈ ${r1(hSeriesLimit(2))} nm. This is in the near UV; the lines crowd together before it.`,
+      `1/λ = R · 1/4, λ = 4 / R ≈ ${de1(hSeriesLimit(2))} nm. Das liegt im nahen UV; die Linien drängen sich davor zusammen.`,
+      `1/λ = R · 1/4, λ = 4 / R ≈ ${r1(hSeriesLimit(2))} nm. This is in the near UV; the lines crowd together before it.`,
     ),
   },
   {

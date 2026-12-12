@@ -32,8 +32,12 @@ import {
   strongestLine,
   termById,
   toggleSelection,
+  matchScore,
+  unexplainedLines,
+  elementsForLine,
   transitionData,
   visibleIntensity,
+  hue as hueOf,
   type Alkali,
   type AlkaliId,
   type AnalysisResult,
@@ -131,6 +135,7 @@ export default defineSimulation({
     { id: 'drop', label: L('Elektron fällt zurück', 'Electron drops back'), primary: true, visibleIf: (v) => v.mode === 'wasserstoff' },
     { id: 'trnext', label: L('Nächster Übergang', 'Next transition'), primary: true, visibleIf: (v) => v.mode === 'stufen' },
     { id: 'acheck', label: L('Auswahl prüfen', 'Check selection'), primary: true, visibleIf: (v) => v.mode === 'analyse' },
+    { id: 'ahint', label: L('Tipp: unerklärte Linie', 'Hint: unexplained line'), visibleIf: (v) => v.mode === 'analyse' },
     { id: 'aclear', label: L('Auswahl leeren', 'Clear selection'), visibleIf: (v) => v.mode === 'analyse' },
     { id: 'check', label: L('Prüfen', 'Check'), primary: true, visibleIf: (v) => v.mode === 'ueben' },
     { id: 'task', label: L('Nächste Aufgabe', 'Next task'), visibleIf: (v) => v.mode === 'ueben' },
@@ -208,6 +213,10 @@ export default defineSimulation({
     /** Rückfall im Wasserstoffbild: Phase 0–1 */
     let drop = 0;
     let analysis: AnalysisResult | null = null;
+    /** Tipp in der Spektralanalyse: markierte Wellenlänge (oder null) */
+    let hint: number | null = null;
+    /** Tipp: alle Linien erklärt */
+    let hintDone = false;
 
     /* -------------------------------------------------------------- */
     /* Zeichenhilfen                                                   */
@@ -328,6 +337,7 @@ export default defineSimulation({
     const wideOf = (W: number, H: number) => W >= 600 && W / H >= 1.1;
     const regionText = (nm: number): string => {
       const r = regionOf(nm);
+      if (nm >= 380 && nm < 400) return tx('violett, kaum sichtbar (Grenze zum UV)', 'violet, barely visible (edge of UV)');
       return r === 'uv' ? tx('UV', 'UV') : r === 'ir' ? tx('IR', 'IR') : colorName(nm)[lang()];
     };
     const regionLabels = () => ({ uv: tx('UV', 'UV'), ir: tx('IR', 'IR') });
@@ -377,9 +387,9 @@ export default defineSimulation({
         const py = flame.y - 8 * s - ph * flame.h * 0.85;
         const lit = Math.abs(((q.glow + time * 0.9) % 1) - 0.5) < 0.09;
         g.save();
-        g.fillStyle = lit && strongest ? lightColor(strongest.nm, t, 0.95) : withAlpha(t.text, t.dark ? 0.5 : 0.35);
+        g.fillStyle = lit && strongest ? lightColor(strongest.nm, t, 0.95) : withAlpha(t.bg, 0.55);
         g.beginPath();
-        g.arc(px, py, lit ? 3.4 * s : 2 * s, 0, Math.PI * 2);
+        g.arc(px, py, lit ? 3.2 * s : 1.6 * s, 0, Math.PI * 2);
         g.fill();
         g.restore();
       }
@@ -389,7 +399,7 @@ export default defineSimulation({
       formula(salt.formula, area.x + 14, area.y + 28, { size: 20 });
       label(salt.name[lang()], area.x + 14, area.y + 48, { size: 11.5 });
       label(`${tx('Flamme', 'Flame')}: ${salt.flame[lang()]}`, area.x + 14, area.y + 66, { size: 12, color: t.text, weight: 700 });
-      if (cobalt) label(tx('durch Cobaltglas', 'through cobalt glass'), area.x + 14, area.y + 82, { size: 11, color: t.series[0] });
+      if (cobalt) label(`${tx('durch Cobaltglas', 'through cobalt glass')}: ${cobaltView(id)[lang()]}`, area.x + 14, area.y + 84, { size: 12, color: t.series[0], weight: 700 });
       // Farbfleck
       g.save();
       g.fillStyle = rgb(color);
@@ -431,10 +441,11 @@ export default defineSimulation({
         info.push({ text: tx('Das helle Gelb des Natriums überdeckt das schwache Violett des Kaliums.', 'The bright yellow of sodium masks the faint violet of potassium.'), swatch: t.series[3] });
       else if (id === 'licl' || id === 'srcl2')
         info.push({ text: tx('Lithium und Strontium färben beide rot. Erst das Spektrum unterscheidet sie.', 'Lithium and strontium both colour the flame red. Only the spectrum tells them apart.'), swatch: t.series[1] });
-      y = card({ x: right.x, y: y + 2, w: right.w, h: Math.max(60, right.y + right.h - y) * (wide ? 0.5 : 0.6) }, tx('Was man sieht', 'What you see'), info, t.series[3]) + 10;
+      // Auf schmalen Bildschirmen bekommt die Karte den ganzen Rest, das Energieschema entfällt.
+      y = card({ x: right.x, y: y + 2, w: right.w, h: Math.max(60, right.y + right.h - y - 2) * (wide ? 0.5 : 1) }, tx('Was man sieht', 'What you see'), info, t.series[3]) + 10;
       // Energieschema der stärksten Linie
       const rest = right.y + right.h - y;
-      if (rest > 90) drawMiniScheme({ x: right.x, y, w: right.w, h: rest }, id);
+      if (rest > 90) drawMiniScheme({ x: right.x, y, w: right.w, h: rest }, id, cobalt);
     }
 
     /** Element, zu dem eine Linie einer Probe gehört */
@@ -443,12 +454,28 @@ export default defineSimulation({
       return '';
     }
 
+    /** Was man durch das Cobaltglas sieht */
+    function cobaltView(id: SaltId): { de: string; en: string } {
+      const lines = saltLines(id, true);
+      if (visibleIntensity(lines) < 0.08) return L('kaum etwas', 'hardly anything');
+      const c = perceivedColor(lines);
+      const h = hueOf(c);
+      if (h >= 250 && h < 320) return L('violett', 'violet');
+      if (h >= 320 || h < 15) return L('rotviolett', 'red-violet');
+      if (h < 45) return L('rot', 'red');
+      if (h >= 180 && h < 250) return L('blau', 'blue');
+      return L('grünlich', 'greenish');
+    }
+
     /** Kleines Energieschema: Anregung durch Wärme, Rückfall mit Photon */
-    function drawMiniScheme(r: Rect, id: SaltId): void {
+    function drawMiniScheme(r: Rect, id: SaltId, cobalt: boolean): void {
       const g = surface.g;
       const t = th();
-      const el = SALTS[id].parts[0]!.el;
-      const main = strongestLine(el);
+      // stärkste Linie, die man (durch das Glas) sieht
+      const seen = saltLines(id, cobalt)
+        .filter((l) => isVisible(l.nm) && !l.band)
+        .sort((a, b) => b.i - a.i)[0];
+      const main = seen ?? strongestLine(SALTS[id].parts[0]!.el);
       const eV = 1239.842 / main.nm;
       label(tx('So entsteht die Linie', 'How the line forms'), r.x + 4, r.y + 14, { size: 12, color: t.text, weight: 700 });
       const y0 = r.y + r.h - 16;
@@ -467,7 +494,7 @@ export default defineSimulation({
       g.restore();
       label(tx('Grundzustand', 'ground state'), x1 + 4 > r.x + r.w - 60 ? x0 : x1 + 6, y0 + (x1 + 4 > r.x + r.w - 60 ? 14 : 4), { size: 10.5 });
       label(tx('angeregt', 'excited'), x1 + 4 > r.x + r.w - 60 ? x0 : x1 + 6, y1 + (x1 + 4 > r.x + r.w - 60 ? -6 : 4), { size: 10.5 });
-      label('E', r.x + 12, y1 + 4, { size: 12, color: t.text, weight: 700 });
+      label('E', r.x + 2, y1 + 4, { size: 12, color: t.text, weight: 700 });
       arrow(g, r.x + 16, y0, r.x + 16, y1 - 8, withAlpha(t.text, 0.6), 1.5, 7);
       // Phasen: 0–0,45 Anregung, 0,45–0,55 oben, 0,55–1 Rückfall mit Photon
       const ph = (time / 2.2) % 1;
@@ -608,7 +635,7 @@ export default defineSimulation({
       const ser = seriesOf(n1);
       let y = right.y + 14;
       label(`${ser.name[lang()]} (${ser.region[lang()]})`, right.x + 4, y, { size: 12.5, color: t.text, weight: 700 });
-      y += 10;
+      y += 24;
       const range = n1 === 1 ? { from: 85, to: 130, tick: 10 } : n1 === 2 ? { from: 350, to: 700, tick: 50 } : { from: 800, to: 1950, tick: 200 };
       const specLines: SpecLine[] = seriesLines(n1, 30).map((l) => ({ nm: l.nm, i: l.n2 <= H_LEVEL_MAX ? 1 : 0.35 }));
       const strip: Rect = { x: right.x + 4, y, w: right.w - 8, h: wide ? 46 : 34 };
@@ -626,19 +653,19 @@ export default defineSimulation({
       g.restore();
       label(tx('Grenze', 'limit'), lx + 3, strip.y - 4, { size: 10, color: t.series[4] });
       if (n1 !== 2) {
-        label(tx('unsichtbar – im Bild künstlich gefärbt', 'invisible – coloured artificially here'), right.x + 4, y + 2, { size: 10.5 });
-        y += 10;
+        label(tx('unsichtbar – im Bild grau dargestellt', 'invisible – shown in grey'), right.x + 4, y + 14, { size: 10.5 });
+        y += 18;
       }
       const dE = hEnergy(n2) - hEnergy(n1);
       const lines2: Line[] = [
         { text: `E_${n2} − E_${n1} = ${fmt(hEnergy(n2), 2)} eV − (${fmt(hEnergy(n1), 2)} eV) = ${fmt(dE, 2)} eV`, bold: true },
         { text: `1/λ = R_H · (1/${n1}² − 1/${n2}²) → λ = ${nmText(nm)}`, swatch: lightColor(nm, t) },
-        { text: `${tx('Bereich', 'Region')}: ${regionText(nm)}${isVisible(nm) ? '' : tx(' (unsichtbar)', ' (invisible)')}` },
+        { text: `${tx('Bereich', 'Region')}: ${regionText(nm)}${isVisible(nm) || nm >= 380 ? '' : tx(' (unsichtbar)', ' (invisible)')}` },
         { text: `${tx('Je Mol Photonen', 'Per mole of photons')}: ${fmt(kjPerMolFromEV(dE), 0)} kJ/mol`, color: t.muted },
       ];
       if (n1 === 2 && n2 >= 6)
         lines2.push({ text: tx(`Die Linien rücken zur Grenze bei ${nmText(lim)} zusammen, weil die Stufen oben immer dichter liegen.`, `The lines crowd towards the limit at ${nmText(lim)} because the levels get closer towards the top.`), color: t.series[4] });
-      card({ x: right.x, y: y + 12, w: right.w, h: right.y + right.h - y - 12 }, `${tx('Übergang', 'Transition')} n = ${n2} → n = ${n1} (${hLineName(n1, n2)})`, lines2, lightColor(nm, t));
+      card({ x: right.x, y: y + 12, w: right.w, h: right.y + right.h - y - 12 }, `${tx('Übergang', 'Transition')} n = ${n2} → n = ${n1} (${hLineName(n1, n2)})`, lines2, isVisible(nm) ? t.series[0] : t.series[4]);
     }
 
     /* -------------------------------------------------------------- */
@@ -692,7 +719,7 @@ export default defineSimulation({
       g.lineTo(plot.x + plot.w, Y(a.ionisation));
       g.stroke();
       g.restore();
-      label(`${tx('Ionisierung', 'ionisation')} ${fmt(a.ionisation, 2)} eV`, plot.x + plot.w, Y(a.ionisation) - 5, { size: 10.5, align: 'right', color: t.series[4] });
+      label(`${tx('Ionisierung', 'ionisation')} ${fmt(a.ionisation, 2)} eV`, plot.x, Y(a.ionisation) - 5, { size: 10.5, color: t.series[4] });
       // Spalten s, p, d
       const colW = plot.w / 3;
       const colX = (l: number) => plot.x + colW * l + colW * 0.18;
@@ -751,7 +778,11 @@ export default defineSimulation({
       if (lupe && dbl) {
         const p1 = a.terms.find((x) => x.l === 1 && x.j === '1/2')!;
         const p3 = a.terms.find((x) => x.l === 1 && x.j === '3/2')!;
-        const lens: Rect = { x: plot.x + colW * 1.55, y: Y(p3.e) - 120 < plot.y ? plot.y + 8 : Y(p3.e) - 120, w: Math.min(150, colW * 1.35), h: 96 };
+        // Platz: d-Spalte unterhalb der tiefsten d-Stufe (dort liegen keine Stufen und Übergänge)
+        const lowestD = Math.min(...a.terms.filter((x) => x.l === 2).map((x) => x.e));
+        const lw = Math.min(160, colW * 1.1);
+        const lh = Math.min(96, Y(0) - Y(lowestD) - 24);
+        const lens: Rect = { x: plot.x + plot.w - lw, y: Y(0) - lh - 10, w: lw, h: lh };
         g.save();
         g.fillStyle = withAlpha(th().bg, 0.95);
         g.strokeStyle = t.series[4]!;
@@ -814,7 +845,7 @@ export default defineSimulation({
       if (dbl && (sel <= 1 || lupe))
         lines.push({ text: tx(`Doppellinie: ${fmt(dbl.nm, 1)} nm Abstand, Stufen ${fmt(dbl.meV, 1)} meV auseinander.`, `Doublet: ${fmt(dbl.nm, 1)} nm apart, levels ${fmt(dbl.meV, 1)} meV apart.`), swatch: t.series[4] });
       lines.push({ text: a.note[lang()], color: t.muted });
-      card({ x: right.x, y: y + 12, w: right.w, h: right.y + right.h - y - 12 }, `${tx('Übergang', 'Transition')} ${sel + 1}: ${up.label}${up.j ? ` (${up.j})` : ''} → ${lo.label}`, lines, d.region === 'vis' ? lightColor(d.nm, t) : t.series[4]);
+      card({ x: right.x, y: y + 12, w: right.w, h: right.y + right.h - y - 12 }, `${tx('Übergang', 'Transition')} ${sel + 1}: ${up.label}${up.j ? ` (${up.j})` : ''} → ${lo.label}`, lines, d.region === 'vis' ? t.series[3] : t.series[4]);
     }
 
     /* -------------------------------------------------------------- */
@@ -860,6 +891,21 @@ export default defineSimulation({
       label(tx('Probe', 'Sample'), left + 2, y + 24, { size: 12.5, color: t.text, weight: 700 });
       const unk: Rect = { x: stripX, y, w: stripW, h: narrow ? 40 : 52 };
       y = drawSpectrum(g, unk, probeLines(id), { ...range, kind: pr.kind, axis: true, marks, regionLabels: regionLabels(), lineW: pr.kind === 'absorption' ? 1.6 : 2.2 }, t) + 6;
+      if (hint !== null) {
+        // Tipp: Ring um die unerklärte Linie und ihre Wellenlänge
+        const hx = spectrumX(unk, range, hint);
+        g.save();
+        g.strokeStyle = t.series[1]!;
+        g.lineWidth = 2.5;
+        roundRect(g, hx - 7, unk.y - 4, 14, unk.h + 8, 6);
+        g.stroke();
+        g.restore();
+        const txt = `${tx('Tipp', 'Hint')}: ${nmText(hint)}`;
+        const tw = textW(txt, 11.5, 700);
+        label(txt, Math.min(unk.x + unk.w - tw, Math.max(unk.x, hx - tw / 2)), unk.y - 7, { size: 11.5, color: t.series[1], weight: 700 });
+      } else if (hintDone) {
+        label(tx('Tipp: Alle kräftigen Linien sind erklärt.', 'Hint: all strong lines are explained.'), unk.x, unk.y - 7, { size: 11.5, color: t.series[2], weight: 700 });
+      }
       // Vergleichsspektren
       label(tx('Vergleich: antippen zum Auswählen', 'Reference: tap to select'), left + 2, y + 10, { size: 11, color: t.muted });
       y += 18;
@@ -898,6 +944,24 @@ export default defineSimulation({
         g.restore();
         label(narrow ? el : `${el} · ${elName(el)}`, left + 26, y + rowH / 2 + 4, { size: narrow ? 12 : 11.5, color: isSel ? t.text : t.muted, weight: isSel ? 700 : 600 });
         drawSpectrum(g, r, SPECTRA[el].lines, { ...range, kind: 'emission', lineW: 2 }, t);
+        // Nach dem Prüfen: Wie viele kräftige Linien des Elements kommen in der Probe vor?
+        if (analysis) {
+          const strong = SPECTRA[el].lines.filter((l) => isVisible(l.nm) && l.i >= 0.3).length;
+          const found = Math.round(matchScore(id, el) * strong);
+          const txt = tx(`${found} von ${strong} Linien`, `${found} of ${strong} lines`);
+          const tw = textW(txt, 10.5, 700) + 10;
+          g.save();
+          g.fillStyle = withAlpha(t.bg, 0.85);
+          roundRect(g, r.x + r.w - tw - 4, r.y + 3, tw, Math.min(18, r.h - 6), 5);
+          g.fill();
+          g.restore();
+          label(txt, r.x + r.w - 9, r.y + Math.min(18, r.h - 6) / 2 + 7, {
+            size: 10.5,
+            align: 'right',
+            weight: 700,
+            color: found === strong && strong > 0 ? t.series[2] : found > 0 ? t.series[3] : t.muted,
+          });
+        }
         hits.push({ id: `el:${el}`, rect: { x: left, y: y - 3, w: fullW, h: rowH + 6 }, label: elName(el) });
         y += rowH + 6;
       });
@@ -1117,7 +1181,11 @@ export default defineSimulation({
           if (verdict === false) verdict = null;
           badInput = false;
         }
-        if (fresh || changed.has('pr') || changed.has('sel')) analysis = null;
+        if (fresh || changed.has('pr') || changed.has('sel')) {
+          analysis = null;
+          hint = null;
+          hintDone = false;
+        }
         if (changed.has('n1') || changed.has('n2')) drop = 0;
         // Die obere Stufe muss über der unteren liegen
         if (source === 'input' && changed.has('n1') && Math.round(p.n2) <= n1Val()) ctx.set({ n2: n1Val() + 1 });
@@ -1142,6 +1210,19 @@ export default defineSimulation({
         } else if (id === 'acheck') {
           analysis = checkAnalysis(probeId(), String(p.sel ?? ''));
           ctx.announce(analysis.correct ? tx('Richtig!', 'Correct!') : tx('Noch nicht vollständig.', 'Not complete yet.'));
+        } else if (id === 'ahint') {
+          const rest = unexplainedLines(probeId(), String(p.sel ?? ''));
+          hint = rest.length ? rest[0]!.nm : null;
+          hintDone = rest.length === 0;
+          if (hint !== null) {
+            const who = elementsForLine(probeId(), hint).length;
+            ctx.announce(
+              tx(
+                `Die Linie bei ${nmText(hint)} ist noch nicht erklärt. ${who === 1 ? 'Ein Vergleichsspektrum passt dazu.' : `${who} Vergleichsspektren haben dort eine Linie.`}`,
+                `The line at ${nmText(hint)} is not explained yet. ${who === 1 ? 'One reference spectrum matches it.' : `${who} reference spectra have a line there.`}`,
+              ),
+            );
+          } else ctx.announce(tx('Alle kräftigen Linien sind erklärt.', 'All strong lines are explained.'));
         } else if (id === 'aclear') {
           analysis = null;
           ctx.set({ sel: '' });
