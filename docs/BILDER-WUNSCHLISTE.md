@@ -107,6 +107,7 @@ Regeln wie Runde 16, Teil D (Titelbilder 1280 × 720, deckend, Ablage `incoming/
 | 31 | `nukleophile-substitution` | a ball-and-stick model of a carbon atom with three white hydrogens and one large green ball leaving on one side while a red-and-white hydroxide group approaches from the opposite side, on a lab bench next to a test tube with a cloudy white precipitate | eingebaut (#614) |
 | 32 | `eliminierung` | a ball-and-stick model of ethanol on a lab bench with a water molecule (red ball with two white balls) breaking away, leaving an ethene model with a double stick, behind it a small gas collection setup with a bubbling tube under water | eingebaut (#614) |
 | 33 | `komplexe` | three test tubes in a wooden rack on a lab bench: the left one with a light blue copper sulfate solution, the middle one with a deep royal blue solution, the right one with a blood-red solution, in front a ball-and-stick model of an octahedral complex with a grey central ball and six blue balls around it | offen |
+| 36 | `stoffumwandlung` | a bright school lab bench split into two halves: on the left an ice cube melting into a small puddle in a glass dish, on the right a rusty red-brown piece of steel wool next to a fizzing glass of water with a dissolving white tablet and a small burning candle, warm natural light | offen |
 
 ## Runde 16 · Chemie (laufend) · Nr. 1–65 geliefert und eingebaut (#566, #567)
 
@@ -461,6 +462,22 @@ Neue Bilder unten anhängen (fortlaufende Nr., gleiche Spalten wie A bzw. C, Pro
 | 170 | `zwischenmolekulare-kraefte` | two identical glass beakers side by side on one flat electric hot plate, the left beaker filled with a clear liquid full of rising vapour bubbles and a faint wisp of steam above it, the right beaker with a calm clear liquid without bubbles, a glass thermometer standing in each beaker, lab bench | eingebaut (#614) |
 | 171 | `wasser` | a clear glass beaker of water on a lab bench with a single ice cube floating at the surface, most of the cube below the waterline, a steel paper clip resting flat on the water surface beside it with a slight dimple in the surface around it, a few small water drops on the bench | eingebaut (#614) |
 
+
+**Stoffe verändern sich (Nr. 87, Sitzung D, 12.12.2026):** Gegenstände für den Zeitraffer-Versuch (`src/assets/sims/stoffumwandlung/`). Gezeichnet bleiben Flamme, Schale, Gläser, Wasser, Blasen, Rostfarbe, Karamell, Teilchen, Waage und Anzeigen. Die Kerze passt zu Runde 18 Nr. 2 und zu Nr. 192 (luft); ist eines davon eingebaut, kann es hier statt Nr. 196 dienen.
+
+| Nr. | Datei | Größe | Hintergrund | Ordner | Stand |
+|---|---|---|---|---|---|
+| 196 | `kerze.webp` | 256 × 640 | transparent | stoffumwandlung | offen |
+| 197 | `eisenwolle.webp` | 640 × 448 | transparent | stoffumwandlung | offen |
+| 198 | `brausetablette.webp` | 512 × 512 | transparent | stoffumwandlung | offen |
+| 199 | `eiswuerfel.webp` | 512 × 512 | transparent | stoffumwandlung | offen |
+| 200 | `salz.webp` | 640 × 480 | transparent | stoffumwandlung | offen |
+
+196. > A single short plain white stearin pillar candle standing upright with a black wick and no flame, unlit, seen straight from the front, centred and filling about 85 % of the image height, isolated on a fully transparent background (real alpha channel), soft even studio light, photorealistic, no text, no numbers, no logos, no brand marks, no labels, tall portrait format
+197. > A loose fluffy pad of fine grey steel wool, shiny metallic, slightly flattened, seen from the front at a low angle, filling about 85 % of the image width, isolated on a fully transparent background (real alpha channel), soft even studio light, photorealistic, no text, no numbers, no logos, no brand marks, no labels, landscape format
+198. > A single round white effervescent tablet lying flat, seen at a slight angle from above so the round face and the thin edge are visible, plain surface without any marks, centred and filling about 70 % of the image, isolated on a fully transparent background (real alpha channel), soft even studio light, photorealistic, no text, no numbers, no logos, no brand marks, no labels, square format
+199. > A single clear ice cube with slightly rounded edges and a few tiny air bubbles inside, seen from the front at a slight angle from above, centred and filling about 75 % of the image, isolated on a fully transparent background (real alpha channel), soft even studio light, photorealistic, no text, no numbers, no logos, no brand marks, no labels, square format
+200. > A plain stainless steel teaspoon lying horizontally, its bowl heaped with fine white table salt crystals, seen from the side at a slight angle from above, filling about 90 % of the image width, isolated on a fully transparent background (real alpha channel), soft even studio light, photorealistic, no text, no numbers, no logos, no brand marks, no labels, landscape format
 
 ## Runde 15 · Gezeichnete Gegenstände in Unter-Auswahlen · geliefert (#490), eingebaut 05.12.2026 (Einbau in `docs/BILDER.md`)
 

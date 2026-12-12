@@ -29,10 +29,10 @@ Abgrenzung:
 ## Ansichten (mode)
 
 - **Versuch** (`versuch`): einen von 8 Vorgängen auswählen (Kerze brennt, Eisenwolle rostet, Brausetablette in Wasser, Zucker erhitzen, Eis schmilzt, Salz löst sich, Sand und Salz mischen, Kerzenwachs schmilzt); vermuten, starten (Zeitraffer), Eigenschaften vorher/nachher vergleichen, Ergebnis „neuer Stoff“ oder „gleicher Stoff“.
-- **Sortieren** (`sortieren`): 12 Alltagskarten (Brot toasten, Milch wird sauer, Butter schmilzt, Zucker im Tee, Feuerwerk, Nagel rostet, Wasser kocht, Apfel wird braun, Papier zerreißen, Ei kochen, Holz brennt, Saft verdünnen) in zwei Körbe sortieren; Rückmeldung mit Begründung.
+- **Sortieren** (`sortieren`): 12 Alltagskarten (Brot toasten, Milch wird sauer, Butter schmilzt, Zucker im Tee, Nagel rostet, Wasser kocht, Apfel wird braun, Papier zerreißen, Ei kochen, Saft verdünnen, Holz brennt, Fenster beschlägt) in zwei Körbe sortieren; Rückmeldung mit Begründung.
 - **Kennzeichen** (`zeichen`): Beobachtungen ankreuzen (Farbe, Gas/Blasen, Wärme/Licht, Geruch, neuer Feststoff) und prüfen, welche Vorgänge sie zeigen – auch Gegenbeispiele (Wasser kocht: Blasen ohne neuen Stoff; Glühlampe: Licht ohne neuen Stoff).
-- **Teilchen** (`teilchen`): Teilchenbild zu einem Vorgang, Regler „Fortschritt“ von vorher bis nachher; Schmelzen und Lösen ordnen nur um, Reaktion baut um.
-- **Waage** (`waage`, vertieft betont): Vorgang auf der Waage im offenen und geschlossenen Gefäß; Masse vorher/nachher.
+- **Teilchen** (`teilchen`): Teilchenbild zu einem Vorgang, Regler „Zeit“ von vorher bis nachher; Vermutung gleiche/neue Teilchen/verschwinden; Schmelzen und Lösen ordnen nur um, Reaktion baut um.
+- **Waage** (`waage`): Vorgang auf der Waage im offenen Gefäß oder unter der Glasglocke; Vermutung schwerer/leichter/gleich; vertieft mit Menge in g und Verlauf der Masse.
 - **Üben** (`ueben`): 12 Aufgaben, 6 auf Grundniveau, 6 erhöht.
 
 Schalter „Niveau“ (Einstieg / vertieft) in allen Ansichten außer Üben.
@@ -42,7 +42,7 @@ Schalter „Niveau“ (Einstieg / vertieft) in allen Ansichten außer Üben.
 - Große Kacheln für die Vorgänge, große Knöpfe „Start“, „Noch einmal“; alles auch als Auswahlliste.
 - Vorhersage antippen, bevor das Ergebnis erscheint (Einstellung „Erst vermuten“, abschaltbar).
 - Sortieren durch Antippen einer Karte und dann eines Korbs (kein Ziehen nötig, auch mit Tastatur).
-- Regler: Zeit (Zeitraffer), Fortschritt im Teilchenbild, Menge auf der Waage.
+- Regler: Zeit (Zeitraffer) in Versuch, Teilchenbild und Waage; Menge auf der Waage (vertieft).
 
 ## Beispiele (presets)
 
@@ -54,9 +54,10 @@ Schalter „Niveau“ (Einstieg / vertieft) in allen Ansichten außer Üben.
 6. Salz löst sich – und kommt beim Verdunsten zurück
 7. Zwölf Alltagskarten sortieren
 8. Blasen sind kein Beweis (Wasser kocht)
-9. Teilchenbild: Schmelzen gegen Reaktion
-10. Waage: Brausetablette offen und geschlossen
-11. Üben: 12 Aufgaben
+9. Teilchenbild: Salz löst sich
+10. Teilchenbild: Kerze brennt
+11. Waage: Brausetablette offen (vertieft; „Glasglocke“ zum Vergleich)
+12. Üben: 12 Aufgaben
 
 ## Aufgaben
 
@@ -122,11 +123,10 @@ Modellwerte, gerundet. Eisenwolle wird vereinfacht ganz zu Rost (Eisenoxid, Mass
 | Schlüssel | Datei | Größe | deckend/transparent | Herkunft | was gezeichnet darüberliegt |
 |---|---|---|---|---|---|
 | `kerze` | `src/assets/sims/stoffumwandlung/kerze.webp` | 256 × 640 | transparent | wie Runde 18 Nr. 2 und `luft` (Docht ohne Flamme) | Flamme, Wachsstand |
-| `eisenwolle` | `src/assets/sims/stoffumwandlung/eisenwolle.webp` | 384 × 384 | transparent | neu | Rostfarbe (Überblendung) |
-| `brausetablette` | `src/assets/sims/stoffumwandlung/brausetablette.webp` | 384 × 384 | transparent | neu | – (im Glas gezeichnet) |
-| `zucker` | `src/assets/sims/stoffumwandlung/zucker.webp` | 384 × 384 | transparent | wie `naehrstoffe` | – |
-| `eiswuerfel` | `src/assets/sims/stoffumwandlung/eiswuerfel.webp` | 384 × 384 | transparent | neu | Wasserpfütze |
-| `salz` | `src/assets/sims/stoffumwandlung/salz.webp` | 384 × 384 | transparent | neu | – |
-| Titelbild | `src/assets/sims/stoffumwandlung/titelbild.webp` | 1200 × 630 | deckend | neu (Runde 17) | – |
+| `eisenwolle` | `src/assets/sims/stoffumwandlung/eisenwolle.webp` | 640 × 448 | transparent | neu | Rostfarbe (Überblendung) |
+| `brausetablette` | `src/assets/sims/stoffumwandlung/brausetablette.webp` | 512 × 512 | transparent | neu | – (im Glas gezeichnet) |
+| `eiswuerfel` | `src/assets/sims/stoffumwandlung/eiswuerfel.webp` | 512 × 512 | transparent | neu | Wasserpfütze, wird beim Schmelzen kleiner |
+| `salz` | `src/assets/sims/stoffumwandlung/salz.webp` | 640 × 480 | transparent | neu (Löffel mit Salz) | – |
+| Titelbild | Runde 17 Nr. 36 | 1280 × 720 | deckend | neu (Runde 17) | – |
 
-Ohne Fotos zeichnet die Simulation alle Gegenstände als einfache Formen mit Theme-Farben; Flamme, Glas, Blasen, Waage, Teilchen und Karten sind immer gezeichnet.
+Prompts: `docs/BILDER-WUNSCHLISTE.md`, Runde 16 Teil D, Nr. 196–200. Zucker bleibt gezeichnet, weil seine Farbe sich im Versuch ändert. Ohne Fotos zeichnet die Simulation alle Gegenstände als einfache Formen mit Theme-Farben; Flamme, Glas, Blasen, Waage, Teilchen und Karten sind immer gezeichnet.
