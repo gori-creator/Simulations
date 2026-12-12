@@ -541,12 +541,17 @@ export default defineSimulation({
       const s = new Scene(g, v, t);
       axes(s, 1.25, withAlpha(t.text, 0.45));
       if (cloud) {
+        // Maßstab so, dass 95 % der Aufenthaltswahrscheinlichkeit in die Bühne passen;
+        // die wenigen Punkte weiter außen werden weggelassen.
+        const r95 = radiusFor(o.n, o.l, 0.95);
+        const scale = 1.05 / r95;
         let pts = cloudCache.get(o.id);
         if (!pts) {
-          pts = sampleCloud(o, o.n === 1 ? 1800 : o.n === 2 ? 2600 : 3200);
+          pts = sampleCloud(o, o.n === 1 ? 1800 : o.n === 2 ? 2600 : 3200).filter(
+            (q) => Math.hypot(q.p[0], q.p[1], q.p[2]) <= r95 * 1.12,
+          );
           cloudCache.set(o.id, pts);
         }
-        const scale = 1.15 / radiusFor(o.n, o.l, 0.9);
         s.cloud(pts, { pos: posColor(), neg: negColor(), size: 2.2, alpha: t.dark ? 0.75 : 0.6, scale });
         // Kern
         s.atom([0, 0, 0], 3, t.text);
@@ -556,8 +561,8 @@ export default defineSimulation({
       }
       if (nodes) {
         for (const n of nodalPlanes(o)) {
-          const [a, b] = spanOf(n, 1.1);
-          s.plane([0, 0, 0], a, b, t.series[3]!, 0.16);
+          const [a, b] = spanOf(n, 0.9);
+          s.plane([0, 0, 0], a, b, t.series[3]!, 0.1);
         }
       }
       s.flush();
@@ -786,8 +791,9 @@ export default defineSimulation({
       const info = stepInfo(z);
       drawLevels(area, states, { highlight: q === 0 ? info.box : undefined });
       const el = elementByZ(z);
-      formula(`${particleName(z, q)}`, area.x + area.w - 14, area.y + 30, { size: 22, align: 'right' });
-      label(`${el?.name[lang()] ?? ''}${q !== 0 ? tx('-Ion', ' ion') : ''} · Z = ${z}`, area.x + area.w - 14, area.y + 50, { size: 12, align: 'right' });
+      // Teilchen unten rechts: dort ist neben 1s/2s immer Platz (oben liegen 3d und 4p)
+      formula(`${particleName(z, q)}`, area.x + area.w - 14, area.y + area.h - 34, { size: 22, align: 'right' });
+      label(`${el?.name[lang()] ?? ''}${q !== 0 ? tx('-Ion', ' ion') : ''} · Z = ${z}`, area.x + area.w - 14, area.y + area.h - 14, { size: 12, align: 'right' });
 
       const right: Rect = wide ? { x: area.x + area.w + 14, y: 8, w: W - area.w - 30, h: H - 16 } : { x: 8, y: area.y + area.h + 10, w: W - 16, h: H - area.h - 26 };
       const c = ionCounts(z, q);
@@ -848,11 +854,11 @@ export default defineSimulation({
       stage(area);
       const st = selfState();
       drawLevels(area, st, { interactive: true, issues: issues ?? [] });
-      formula(particleName(z, q), area.x + area.w - 14, area.y + 30, { size: 22, align: 'right' });
+      formula(particleName(z, q), area.x + area.w - 14, area.y + area.h - 34, { size: 22, align: 'right' });
       const total = ionCounts(z, q);
       const want = LEVELS.reduce((s, l) => s + total[l.id], 0);
       const have = LEVELS.reduce((s, l) => s + levelCounts(st)[l.id], 0);
-      label(tx(`${have} von ${want} Elektronen eingetragen`, `${have} of ${want} electrons entered`), area.x + area.w - 14, area.y + 50, {
+      label(tx(`${have} von ${want} Elektronen eingetragen`, `${have} of ${want} electrons entered`), area.x + area.w - 14, area.y + area.h - 14, {
         size: 12,
         align: 'right',
         color: have === want ? t.series[2] : t.muted,
@@ -953,15 +959,23 @@ export default defineSimulation({
     function addHybridAtom(s: Scene, center: V3, type: 'sp3' | 'sp2' | 'sp', dirs: V3[], o: { lone?: number[]; scale: number; pOrbitals?: V3[]; alpha?: number }): void {
       const t = th();
       dirs.forEach((d, i) => {
-        const f = hybridFunction(type, d);
-        const key = `hyb:${type}:${d.map((x) => x.toFixed(3)).join(',')}:${center.join(',')}:${o.scale}`;
+        const f0 = hybridFunction(type, d);
+        // Darstellung über ψ³ (Vorzeichen bleibt): schlanke Keulen wie im Lehrbuch, kleine Gegenkeule
+        const f = (uu: V3) => {
+          const val = f0(uu);
+          return val * val * val;
+        };
+        const key = `hyb3:${type}:${d.map((x) => x.toFixed(3)).join(',')}:${center.join(',')}:${o.scale}`;
         const mesh = cachedMesh(key, () => angularMesh(f, o.scale / maxAbsY(f), 20, 28, center));
         const lone = o.lone?.includes(i);
         s.mesh(mesh, { pos: lone ? t.series[4]! : posColor(), neg: negColor(), alpha: o.alpha ?? 0.85 });
       });
       for (const pd of o.pOrbitals ?? []) {
-        const f = (u: V3) => u[0] * pd[0] + u[1] * pd[1] + u[2] * pd[2];
-        const key = `p:${pd.map((x) => x.toFixed(3)).join(',')}:${center.join(',')}:${o.scale}`;
+        const f = (u: V3) => {
+          const c = u[0] * pd[0] + u[1] * pd[1] + u[2] * pd[2];
+          return c * c * c;
+        };
+        const key = `p3:${pd.map((x) => x.toFixed(3)).join(',')}:${center.join(',')}:${o.scale}`;
         const mesh = cachedMesh(key, () => angularMesh(f, o.scale * 0.8, 18, 26, center));
         s.mesh(mesh, { pos: t.series[3]!, neg: withAlpha(t.series[3]!, 0.5), alpha: 0.55 });
       }
@@ -971,7 +985,7 @@ export default defineSimulation({
       const g = surface.g;
       const t = th();
       const two = m.id === 'c2h4' || m.id === 'c2h2';
-      const u = Math.min(area.w, area.h - 50) * (two ? 0.2 : 0.27);
+      const u = Math.min(area.w, area.h - 50) * (two ? 0.24 : 0.27);
       const v = view(area.x + area.w / 2, area.y + area.h / 2 + 16, u);
       const s = new Scene(g, v, t);
       const centerCol = atomColor(atomCols, m.center);
@@ -984,9 +998,12 @@ export default defineSimulation({
           [0, 0, 1],
         ];
         pDirs.forEach((d, i) => {
-          const f = (uu: V3) => uu[0] * d[0] + uu[1] * d[1] + uu[2] * d[2];
+          const f = (uu: V3) => {
+            const c = uu[0] * d[0] + uu[1] * d[1] + uu[2] * d[2];
+            return c * c * c;
+          };
           s.mesh(
-            cachedMesh(`p0:${i}`, () => angularMesh(f, 1.1, 18, 26)),
+            cachedMesh(`p03:${i}`, () => angularMesh(f, 1.1, 18, 26)),
             { pos: [t.series[0]!, t.series[5]!, t.series[2]!][i]!, neg: negColor(), alpha: 0.6 },
           );
         });
@@ -1099,7 +1116,22 @@ export default defineSimulation({
         roundRect(g, x + 2, left.y, sw - 4, 30, 8);
         g.fill();
         g.restore();
-        label(st[lang()].replace(/^\d · /, `${i + 1}. `), x + sw / 2, left.y + 19, { size: left.w < 360 ? 10 : 11.5, align: 'center', color: active ? t.text : t.muted, weight: active ? 700 : 500 });
+        // Schriftgröße an die Breite anpassen; notfalls nur die Nummer zeigen
+        let txt = st[lang()].replace(/^\d · /, `${i + 1}. `);
+        let size = 11.5;
+        g.save();
+        for (;;) {
+          g.font = `700 ${size}px ${t.font}`;
+          if (g.measureText(txt).width <= sw - 10) break;
+          if (size > 9.5) size -= 0.5;
+          else {
+            txt = `${i + 1}`;
+            size = 12;
+            break;
+          }
+        }
+        g.restore();
+        label(txt, x + sw / 2, left.y + 19, { size, align: 'center', color: active ? t.text : t.muted, weight: active ? 700 : 500 });
         hits.push({ id: `step:${i + 1}`, rect: { x, y: left.y, w: sw, h: 30 }, label: st[lang()] });
       });
       const boxR: Rect = { x: left.x, y: left.y + 38, w: left.w, h: Math.min(left.h * 0.4, 190) };
@@ -1121,7 +1153,19 @@ export default defineSimulation({
 
     function pMesh(dir: V3, center: V3, scale: number, flip = false): MeshQuad[] {
       const key = `pp:${dir.map((x) => x.toFixed(3)).join(',')}:${center.join(',')}:${scale}:${flip}`;
-      return cachedMesh(key, () => angularMesh((uu) => (flip ? -1 : 1) * (uu[0] * dir[0] + uu[1] * dir[1] + uu[2] * dir[2]), scale, 18, 28, center));
+      // Darstellung über ψ·|ψ|: Hantelform mit deutlich getrennten Lappen
+      return cachedMesh(key, () =>
+        angularMesh(
+          (uu) => {
+            const c = (flip ? -1 : 1) * (uu[0] * dir[0] + uu[1] * dir[1] + uu[2] * dir[2]);
+            return c * Math.abs(c);
+          },
+          scale,
+          20,
+          30,
+          center,
+        ),
+      );
     }
 
     /** Richtung z, um die x-Achse um tw Grad gedreht */
@@ -1140,7 +1184,7 @@ export default defineSimulation({
       const tw = twist();
       const hCol = atomColor(atomCols, 'H');
       const cCol = atomColor(atomCols, 'C');
-      const a = 0.62;
+      const a = 0.5;
       const style = { pos: posColor(), neg: negColor(), alpha: 0.62 };
       s.line([-2, 0, 0], [2, 0, 0], withAlpha(t.text, 0.3), 1.2, [4, 4], 0.5);
       if (oc.id === 'ss') {
@@ -1160,13 +1204,13 @@ export default defineSimulation({
         s.atom([-0.75, 0, 0], 12, atomColor(atomCols, 'Cl'), 'Cl');
         s.atom([0.75, 0, 0], 12, atomColor(atomCols, 'Cl'), 'Cl');
       } else if (oc.id === 'pppi') {
-        s.mesh(pMesh([0, 0, 1], [-a, 0, 0], 1.25), style);
-        s.mesh(pMesh(twisted(tw), [a, 0, 0], 1.25), style);
+        s.mesh(pMesh([0, 0, 1], [-a, 0, 0], 1.4), style);
+        s.mesh(pMesh(twisted(tw), [a, 0, 0], 1.4), style);
         s.atom([-a, 0, 0], 9, cCol);
         s.atom([a, 0, 0], 9, cCol);
       } else if (oc.id === 'ethen') {
-        s.mesh(pMesh([0, 0, 1], [-a, 0, 0], 1.1), style);
-        s.mesh(pMesh(twisted(tw), [a, 0, 0], 1.1), style);
+        s.mesh(pMesh([0, 0, 1], [-a, 0, 0], 1.3), style);
+        s.mesh(pMesh(twisted(tw), [a, 0, 0], 1.3), style);
         s.line([-a, 0, 0], [a, 0, 0], withAlpha(t.text, 0.65), 3);
         const tr = (tw * Math.PI) / 180;
         for (const sgn of [-1, 1]) {
@@ -1390,29 +1434,36 @@ export default defineSimulation({
       const xs = 4;
       const X = (x: number) => r.x + ((x + xs) / (2 * xs)) * r.w;
       const half = r.h / 2;
-      const Y = (v: number, row: number) => r.y + half * row + half / 2 - v * (half * 0.75);
       const rows: [1 | -1, string, string][] = [
         [1, tx('bindend: ψ_A + ψ_B', 'bonding: ψ_A + ψ_B'), posColor()],
         [-1, tx('antibindend: ψ_A − ψ_B', 'antibonding: ψ_A − ψ_B'), negColor()],
       ];
-      const maxV = moProfile(-R / 2, R, 1);
       rows.forEach(([sg, name, col], row) => {
+        // Jede Zeile hat oben 18 px für die Beschriftung, darunter den Graphen.
+        const top = r.y + half * row + 18;
+        const ph = half - 24;
+        // bindend: nur positive Werte → Grundlinie unten; antibindend: Grundlinie in der Mitte
+        const base = sg === 1 ? top + ph : top + ph / 2;
+        const amp = sg === 1 ? ph * 0.92 : (ph / 2) * 0.92;
+        let maxV = 0;
+        for (let i = 0; i <= 160; i++) maxV = Math.max(maxV, Math.abs(moProfile(-xs + (i / 160) * 2 * xs, R, sg)));
+        const Y = (v: number) => base - v * amp;
         g.save();
         g.strokeStyle = withAlpha(t.text, 0.3);
         g.beginPath();
-        g.moveTo(r.x, Y(0, row));
-        g.lineTo(r.x + r.w, Y(0, row));
+        g.moveTo(r.x, base);
+        g.lineTo(r.x + r.w, base);
         g.stroke();
         // Dichte (ψ²) als Fläche
         g.fillStyle = withAlpha(col, t.dark ? 0.25 : 0.15);
         g.beginPath();
-        g.moveTo(X(-xs), Y(0, row));
+        g.moveTo(X(-xs), base);
         for (let i = 0; i <= 160; i++) {
           const x = -xs + (i / 160) * 2 * xs;
           const v = moProfile(x, R, sg) / maxV;
-          g.lineTo(X(x), Y(v * v * 0.9, row));
+          g.lineTo(X(x), Y(v * v));
         }
-        g.lineTo(X(xs), Y(0, row));
+        g.lineTo(X(xs), base);
         g.closePath();
         g.fill();
         g.strokeStyle = col;
@@ -1421,8 +1472,8 @@ export default defineSimulation({
         for (let i = 0; i <= 160; i++) {
           const x = -xs + (i / 160) * 2 * xs;
           const v = moProfile(x, R, sg) / maxV;
-          if (i === 0) g.moveTo(X(x), Y(v * 0.9, row));
-          else g.lineTo(X(x), Y(v * 0.9, row));
+          if (i === 0) g.moveTo(X(x), Y(v));
+          else g.lineTo(X(x), Y(v));
         }
         g.stroke();
         g.restore();
@@ -1430,11 +1481,12 @@ export default defineSimulation({
           g.save();
           g.fillStyle = t.text;
           g.beginPath();
-          g.arc(X(k), Y(0, row), 3, 0, Math.PI * 2);
+          g.arc(X(k), base, 3, 0, Math.PI * 2);
           g.fill();
           g.restore();
         }
-        formula(name, r.x, r.y + half * row + 12, { size: 11, weight: 600, color: col });
+        if (sg === -1) label(tx('Knotenebene', 'nodal plane'), X(0) + 5, top + 10, { size: 10, color: t.muted });
+        formula(name, r.x, top - 5, { size: 11, weight: 600, color: col });
       });
     }
 
@@ -1473,8 +1525,8 @@ export default defineSimulation({
       const b1 = card({ x: right.x, y: right.y, w: right.w, h: right.h * (wide ? 0.6 : 0.62) }, `${plain(d.formula)} · ${tx('Molekülorbitale', 'molecular orbitals')}`, lines, t.series[0]);
       const rest = right.y + right.h - b1 - 10;
       if (rest > 110) {
-        label(tx('Zwei 1s-Orbitale kombiniert (Kurve ψ, Fläche ψ²):', 'Two 1s orbitals combined (curve ψ, area ψ²):'), right.x + 4, b1 + 26, { size: 11.5 });
-        drawMoProfile({ x: right.x + 4, y: b1 + 32, w: right.w - 8, h: rest - 30 });
+        label(tx('Zwei 1s-Orbitale kombiniert (Kurve ψ, Fläche ψ²):', 'Two 1s orbitals combined (curve ψ, area ψ²):'), right.x + 4, b1 + 24, { size: 11.5 });
+        drawMoProfile({ x: right.x + 4, y: b1 + 36, w: right.w - 8, h: rest - 34 });
       }
     }
 
