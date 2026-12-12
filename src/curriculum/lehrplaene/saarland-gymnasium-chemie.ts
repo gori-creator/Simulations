@@ -773,7 +773,8 @@ export const saarlandGymnasiumChemie: StateCurriculum = {
               summary: {
                 de: "Atomorbitale, Quantenzahlen, Besetzungsregeln (Hund, Pauli), Molekülorbitale.",
                 en: "Atomic orbitals, quantum numbers, filling rules (Hund, Pauli), molecular orbitals."
-              }
+              },
+              simulations: ["orbitalmodell"]
             },
             {
               code: "B.4",
@@ -827,7 +828,8 @@ export const saarlandGymnasiumChemie: StateCurriculum = {
               summary: {
                 de: "sp3-, sp2- und sp-Hybridisierung, Sigma- und Pi-Bindungen.",
                 en: "sp3, sp2 and sp hybridisation, sigma and pi bonds."
-              }
+              },
+              simulations: ["orbitalmodell"]
             }
           ]
         },

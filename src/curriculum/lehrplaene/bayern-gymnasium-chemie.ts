@@ -953,7 +953,8 @@ export const bayernGymnasiumChemie: StateCurriculum = {
                 en: "Aufbau principle, Pauli principle, Hund's rule, box notation; s, p, d and f blocks."
               },
               simulations: [
-                "periodensystem"
+                "periodensystem",
+                "orbitalmodell"
               ]
             },
             {
@@ -1082,7 +1083,8 @@ export const bayernGymnasiumChemie: StateCurriculum = {
               summary: {
                 de: "Doppelspalt mit Elektronen, Aufenthaltswahrscheinlichkeit, σ- und π-Molekülorbitale, HOMO und LUMO.",
                 en: "Double slit with electrons, probability density, σ and π molecular orbitals, HOMO and LUMO."
-              }
+              },
+              simulations: ["orbitalmodell"]
             },
             {
               code: "C12 4.3",
@@ -1094,7 +1096,7 @@ export const bayernGymnasiumChemie: StateCurriculum = {
                 de: "sp³-, sp²- und sp-Hybridorbitale, konjugierte π-Bindungen und Mesomerie.",
                 en: "sp³, sp² and sp hybrid orbitals, conjugated π bonds and resonance."
               },
-              simulations: ["benzol-mesomerie"]
+              simulations: ["benzol-mesomerie", "orbitalmodell"]
             }
           ]
         },
