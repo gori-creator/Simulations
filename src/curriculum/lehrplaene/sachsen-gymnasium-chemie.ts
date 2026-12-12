@@ -580,7 +580,8 @@ export const sachsenGymnasiumChemie: StateCurriculum = {
           },
           simulations: [
             "periodensystem",
-            "molekuelgeometrie"
+            "molekuelgeometrie",
+            "orbitalmodell"
           ]
         },
         {
@@ -654,7 +655,7 @@ export const sachsenGymnasiumChemie: StateCurriculum = {
             de: "Atombau mit Orbitalmodell, Elektronenkonfiguration und PSE, Bindungsarten, zwischenmolekulare Kräfte, Hybridisierung und Valenzbindungsmodell.",
             en: "Atomic structure with orbital model, electron configuration and periodic table, bond types, intermolecular forces, hybridisation and valence-bond model."
           },
-          simulations: ["periodensystem", "zwischenmolekulare-kraefte"]
+          simulations: ["periodensystem", "zwischenmolekulare-kraefte", "orbitalmodell"]
         },
         {
           code: "LK2",

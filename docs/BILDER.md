@@ -2949,6 +2949,12 @@ Titelbild-Motiv: `docs/BILDER-WUNSCHLISTE.md`, Runde 16, Teil D, Nr. 168 (noch n
 Steckbrief: `docs/chemie/steckbriefe/komplexe.md`. Keine Fotos: 3D-Modelle der Komplexe, Teilchenschema, Verteilungsdiagramm und Reagenzgläser mit berechneter Mischfarbe und Niederschlag sind Teilchen- und Symbolebene bzw. Glasgeräte mit berechneter Füllung und bleiben gezeichnet.
 
 Titelbild-Motiv: `docs/BILDER-WUNSCHLISTE.md`, Runde 17, Nr. 33 (noch nicht eingebunden, Ersatz ist `thumb.svg`).
+
+### Orbitalmodell (orbitalmodell)
+
+Steckbrief: `docs/chemie/steckbriefe/orbitalmodell.md`. Keine Fotos: Orbitale (Grenzfläche und Punktwolke), Energieniveauschema, Hybridorbitale, σ-/π-Überlappung und MO-Schema sind Teilchen- und Symbolebene und bleiben gezeichnet.
+
+Titelbild-Motiv: `docs/BILDER-WUNSCHLISTE.md`, Runde 17, Nr. 34 (noch nicht eingebunden, Ersatz ist `thumb.svg`).
 ### Metallbindung (metallbindung)
 
 Steckbrief: `docs/chemie/steckbriefe/metallbindung.md`. Alle Bilder sind optional. Ohne Bild zeichnet die Simulation selbst: einen Kupferwürfel, ein Stück Aluminiumblech und einen Eisennagel (Modell), ein Kabel mit Kupferlitzen (Leitung) und einen Amboss mit glühendem Stab (Verformung). Die Fotos erscheinen klein in Karten („contain“); Atomrümpfe, Elektronengas, Stromkreis, Stäbe, Schichten und Diagramme zeichnet immer die Simulation.
