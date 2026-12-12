@@ -3055,6 +3055,19 @@ Steckbrief: `docs/chemie/steckbriefe/redoxreihe.md`. Keine Fotos: Becherglas mit
 
 Titelbild-Motiv: `docs/BILDER-WUNSCHLISTE.md`, Runde 17, Nr. 22 (Vorschaubild `src/assets/vorschau/redoxreihe.webp`).
 
+### Luft und ihre Bestandteile (luft)
+
+Steckbrief: `docs/chemie/steckbriefe/luft.md`. Ablage `src/assets/sims/luft/`. Vier Fotos, alle transparent (Schlüssel = Dateiname ohne Endung):
+
+- `src/assets/sims/luft/kerze.webp` (256 × 640, Kerze ohne Flamme; „Kerze unter dem Glas“)
+- `src/assets/sims/luft/holzspan.webp` (640 × 128; „Glimmspan“ und „Gas-Detektiv“)
+- `src/assets/sims/luft/strohhalm.webp` (128 × 640; „Kalkwasser“, Pusten)
+- `src/assets/sims/luft/luftpumpe.webp` (384 × 640; „Kalkwasser“, Pumpen)
+
+Prompts: `docs/BILDER-WUNSCHLISTE.md`, Runde 16 Teil D, Nr. 192–195. Ohne Foto zeichnet die Simulation Kerze, Span, Strohhalm und Pumpe als einfache Formen. Flamme, Glut, Glasglocke, Standzylinder, Kalkwasser mit Trübung, Blasen, Teilchen, Diagramme und die Sauerstoff-Anzeige bleiben immer gezeichnet.
+
+Titelbild-Motiv: `docs/BILDER-WUNSCHLISTE.md`, Runde 17, Nr. 35 (noch nicht eingebunden, Ersatz ist `thumb.svg`).
+
 ## Vorschaubilder beim Teilen (og:image)
 
 Eingebaut 04.12.2026. Erscheinen, wenn jemand eine Seite per Mail, Messenger oder Teams teilt (Auftrag `docs/agenten/AUFTRAG-OG-BILDER-CODEX.md`). Codex lieferte 1719 × 900 px PNG nach `incoming/og/` (Rohbilder nach dem Einbau entfernt); verkleinert auf 1200 × 630 (1 px links/rechts beschnitten) und als JPEG (Qualität 86) unter `src/assets/og/` abgelegt. Eingebunden über `src/lib/og.ts` → `ogImage` in `BaseLayout`. Simulationen nutzen weiter ihr Titelbild, Spiele ihr Titelbild; Katalog, Kurse und 404-Seite haben kein eigenes Bild (App-Symbol; Katalog und Kurse bekommen mit `fix/og-katalog-kurse` das Startbild). Ersatz ohne Datei: das App-Symbol.
