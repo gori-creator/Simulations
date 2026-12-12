@@ -347,7 +347,7 @@ export const chemie: Subject = {
                 'Flammenfärbung mit Spektroskop und Cobaltglas, Linienspektren als Fingerabdruck der Elemente, Energiestufen und Balmer-Serie des Wasserstoffs, Termschemata von Lithium, Natrium und Kalium mit Doppellinie, Spektralanalyse von Gemischen und Sonnenlicht. Mit Aufgaben.',
                 'Flame tests with spectroscope and cobalt glass, line spectra as fingerprints of the elements, energy levels and Balmer series of hydrogen, term diagrams of lithium, sodium and potassium with doublet, spectral analysis of mixtures and sunlight. With tasks.',
               ),
-              grades: [10, 13],
+              grades: [9, 13],
               keywords: L(
                 ['Flammenfärbung', 'Spektroskop', 'Linienspektrum', 'Emissionsspektrum', 'Energiestufe', 'Energieniveau', 'Balmer-Serie', 'Rydberg-Formel', 'Photon', 'Natrium-D-Linie', 'Cobaltglas', 'Spektralanalyse', 'Fraunhofer-Linien', 'Bunsen', 'Kirchhoff'],
                 ['flame test', 'spectroscope', 'line spectrum', 'emission spectrum', 'energy level', 'energy state', 'Balmer series', 'Rydberg formula', 'photon', 'sodium D line', 'cobalt glass', 'spectral analysis', 'Fraunhofer lines', 'Bunsen', 'Kirchhoff'],

@@ -289,12 +289,13 @@ export default defineSimulation({
       const g = surface.g;
       const t = th();
       const pad = 12;
-      const rows: (Line & { indent: boolean; lh: number })[] = [];
+      const rows: (Line & { indent: boolean; lh: number; first: boolean; block: number })[] = [];
       for (const ln of lines) {
         const size = ln.size ?? 12;
         const font = `${ln.bold ? 700 : 500} ${size}px ${t.font}`;
         const maxW = r.w - 2 * pad - (ln.swatch ? 18 : 0);
-        splitLines(ln.text, maxW, font).forEach((part, i) => rows.push({ ...ln, text: part, swatch: i === 0 ? ln.swatch : undefined, indent: !!ln.swatch, lh: size + 5 }));
+        const parts = splitLines(ln.text, maxW, font);
+        parts.forEach((part, i) => rows.push({ ...ln, text: part, swatch: i === 0 ? ln.swatch : undefined, indent: !!ln.swatch, lh: size + 5, first: i === 0, block: parts.length * (size + 5) }));
       }
       const need = 38 + rows.reduce((s, x) => s + x.lh, 0);
       r = { ...r, h: Math.min(r.h, need) };
@@ -304,8 +305,9 @@ export default defineSimulation({
       label(title, r.x + pad, y, { color: t.text, weight: 700, size: 13 });
       y += 6;
       for (const ln of rows) {
+        // Absätze nur ganz zeigen: passt der Rest nicht mehr, hier aufhören
+        if (ln.first && y + ln.block > r.y + r.h - 3) break;
         y += ln.lh;
-        if (y > r.y + r.h - 3) break;
         let x = r.x + pad;
         if (ln.swatch) {
           g.save();
@@ -690,7 +692,8 @@ export default defineSimulation({
       const plot: Rect = { x: area.x + 56, y: area.y + 46, w: area.w - 76, h: area.h - 70 };
       const Y = (e: number) => plot.y + plot.h - (e / a.ionisation) * plot.h;
       formula(a.symbol, area.x + area.w - 14, area.y + 30, { size: 22, align: 'right' });
-      label(`${a.name[lang()]} · Z = ${a.z}`, area.x + area.w - 14, area.y + 48, { size: 11.5, align: 'right' });
+      // Name links neben dem Symbol, damit die Ionisierungslinie ihn nicht kreuzt
+      label(`${a.name[lang()]} · Z = ${a.z}`, area.x + area.w - 50, area.y + 27, { size: 11.5, align: 'right' });
       label(tx('E (eV)', 'E (eV)'), area.x + 12, area.y + 22, { size: 12, color: t.text, weight: 700 });
       // Achse mit Teilung
       g.save();
@@ -814,7 +817,7 @@ export default defineSimulation({
           label(`${term.label} j = ${term.j}`, lens.x + lens.w * 0.58, yy + 4, { size: 10.5, color: t.text });
         }
         label(`Δ = ${fmt(dbl.meV, 1)} meV`, lens.x + 12, lens.y + 18, { size: 11, color: t.series[4], weight: 700 });
-        label(tx('Lupe (stark vergrößert)', 'magnified strongly'), lens.x + 12, lens.y + lens.h - 10, { size: 9.5 });
+        label(tx('stark vergrößert', 'greatly enlarged'), lens.x + 12, lens.y + lens.h - 10, { size: 9.5 });
       }
 
       // rechts: Daten des Übergangs und Spektrum

@@ -1,6 +1,6 @@
 # Emissionsspektren und Energiestufen (atomspektren) – Standard
 
-Klassenstufen: 10–13 (BY C12 2.2, TH 4.1.1.3, BE/BB 3.2.8.3) · Niveau: Sek. I (Flammenfärbung) bis Sek. II (Energiestufen, Balmer-Formel)
+Klassenstufen: 9–13 (BY C9 2.1 und C12 2.2, HE 10.1.2, TH 4.1.1.1 und 4.1.1.3, BE/BB 3.2.8.3 und Licht und Farbe, SN LB3.1, SL C.4 und D.3, MV 9.1.1) · Niveau: Sek. I (Flammenfärbung) bis Sek. II (Energiestufen, Balmer-Formel)
 
 Abgrenzung: Physikalische Linienspektren (Gasentladungsröhren, Emission/Absorption, Photonenenergie) in `linienspektren` (Physik); Kern und Hülle in `atombau`, Schalenmodell und Ionisierungsenergie in `schalenmodell`, Orbitale und Besetzung in `orbitalmodell`, Flammenfärbung als ein Nachweis unter vielen in `nachweise`. Hier aus Sicht der Chemie: Flammenfärbung mit Spektroskop, Linienspektren als „Fingerabdruck“ der Elemente, Energiestufen und Übergänge, Balmer-Serie des Wasserstoffs, Natrium-Doppellinie als Hinweis auf Unterniveaus, Spektralanalyse eines Gemischs.
 
